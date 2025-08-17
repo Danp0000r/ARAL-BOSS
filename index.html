@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Psychology • Study & Practice Hub</title>
+  <style>
+    :root{
+      --bg:#0f172a;          /* slate-900 */
+      --panel:#111827;       /* gray-900 */
+      --muted:#1f2937;       /* gray-800 */
+      --card:#0b1224;        /* deep slate */
+      --text:#e5e7eb;        /* gray-200 */
+      --text-dim:#cbd5e1;    /* slate-300 */
+      --brand:#60a5fa;       /* blue-400 */
+      --brand-2:#34d399;     /* emerald-400 */
+      --accent:#f59e0b;      /* amber-500 */
+      --danger:#ef4444;      /* red-500 */
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:linear-gradient(180deg, #0b1020 0%, #0f172a 100%);color:var(--text);font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji"}
+    a{color:var(--brand);text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* Layout */
+    .wrap{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+    nav{background:rgba(17,24,39,.8);backdrop-filter:blur(8px);border-right:1px solid #1f2937;padding:20px;position:sticky;top:0;height:100vh;overflow:auto}
+    nav h1{font-size:20px;margin:0 0 10px 0;letter-spacing:.4px}
+    .logo{display:flex;gap:10px;align-items:center}
+    .logo .badge{background:linear-gradient(135deg,var(--brand),var(--brand-2));padding:8px 10px;border-radius:12px;font-weight:700}
+    .navsec{margin:18px 0}
+    .navsec h3{margin:12px 0 8px;font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:.1em}
+    .navsec a{display:block;padding:8px 10px;border-radius:10px;color:var(--text-dim)}
+    .navsec a:hover{background:#111827;color:var(--text)}
+
+    header.hero{position:relative;padding:38px 28px 24px;border-bottom:1px solid #1f2937;background:radial-gradient(1200px 400px at 20% -20%, rgba(96,165,250,.25), transparent 60%), radial-gradient(900px 300px at 120% -30%, rgba(52,211,153,.18), transparent 50%)}
+    .hero h2{margin:0 0 6px 0;font-size:34px}
+    .hero p{margin:6px 0 14px;color:var(--text-dim)}
+
+    .content{padding:24px;display:grid;gap:18px}
+    section{background:rgba(17,24,39,.6);border:1px solid #1f2937;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.2);overflow:hidden}
+    section .hd{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:16px 18px;background:linear-gradient(180deg, rgba(15,23,42,.5), rgba(17,24,39,.3));border-bottom:1px solid #1f2937}
+    section .hd h3{margin:0;font-size:20px}
+    .tools{display:flex;gap:8px;align-items:center}
+    .btn{border:1px solid #1f2937;background:var(--muted);color:var(--text);padding:8px 12px;border-radius:12px;cursor:pointer}
+    .btn:hover{filter:brightness(1.08)}
+    .btn.ghost{background:transparent}
+    .btn.brand{background:linear-gradient(135deg,var(--brand),var(--brand-2));border:none;color:#0b1020;font-weight:700}
+
+    .inner{padding:16px 18px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .col-6{grid-column:span 6}
+    .col-4{grid-column:span 4}
+    .col-12{grid-column:span 12}
+
+    .card{background:var(--card);border:1px solid #1f2937;border-radius:16px;padding:14px}
+    .kvs{display:grid;gap:8px}
+    .kvs .kv{display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:flex-start}
+    .kv .k{color:#a3a3a3}
+
+    .pill{display:inline-block;background:#0b1224;border:1px solid #1f2937;padding:4px 10px;border-radius:999px;color:#cbd5e1;margin:4px 6px 0 0;font-size:12px}
+
+    /* Accordion */
+    details{background:rgba(2,6,23,.4);border:1px solid #1f2937;border-radius:12px;padding:10px;margin:8px 0}
+    details[open]{background:rgba(2,6,23,.55)}
+    summary{cursor:pointer;font-weight:600}
+
+    /* Flashcards */
+    .flash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .flip{perspective:1000px;height:140px}
+    .flip .f{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s}
+    .flip.clicked .f{transform:rotateY(180deg)}
+    .flip .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;border-radius:12px;border:1px dashed #334155}
+    .flip .front{backface-visibility:hidden;background:rgba(15,23,42,.7)}
+    .flip .back{backface-visibility:hidden;transform:rotateY(180deg);background:rgba(20,83,45,.2);border-color:#14532d}
+
+    /* Quiz */
+    .quiz{display:grid;gap:12px}
+    .q{background:var(--card);border:1px solid #1f2937;border-radius:12px;padding:12px}
+    .q h4{margin:0 0 8px 0}
+    .choices{display:grid;gap:8px}
+    .choice{border:1px solid #1f2937;padding:10px;border-radius:10px;cursor:pointer}
+    .choice.correct{border-color:#14532d;background:rgba(34,197,94,.12)}
+    .choice.wrong{border-color:#7f1d1d;background:rgba(239,68,68,.12)}
+    .progress{height:10px;background:#0b1224;border-radius:999px;overflow:hidden;border:1px solid #1f2937}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .3s}
+
+    /* Utilities */
+    .muted{color:#9ca3af}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .notice{padding:10px;border-radius:12px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4)}
+    .success{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3)}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .wrap{grid-template-columns:1fr}
+      nav{position:static;height:auto}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="logo"><div class="badge">PSY 101</div><h1>Study & Practice Hub</h1></div>
+      <div class="navsec">
+        <h3>Navigate</h3>
+        <a href="#intro">Intro to Psychology</a>
+        <a href="#behavior">Behavior</a>
+        <a href="#characteristics">Characteristics of Behavior</a>
+        <a href="#abc">A‑B‑C of Behavior</a>
+        <a href="#goals">Goals of Psychology</a>
+        <a href="#history">Historical Background</a>
+        <a href="#schools">Schools of Thought</a>
+        <a href="#flashcards">Flashcards</a>
+        <a href="#quiz">Master Quiz</a>
+      </div>
+      <div class="navsec">
+        <h3>Tools</h3>
+        <button class="btn" id="toggleTheme">🌗 Toggle Theme</button>
+        <button class="btn ghost" id="printBtn">🖨️ Print / Save PDF</button>
+        <div style="margin-top:10px">
+          <input id="search" placeholder="Search terms…" style="width:100%;padding:10px;border-radius:10px;border:1px solid #1f2937;background:#0b1224;color:var(--text)"/>
+          <small class="muted">Filters content cards as you type.</small>
+        </div>
+      </div>
+      <div class="navsec">
+        <h3>Status</h3>
+        <div class="progress"><div class="bar" id="progressBar"></div></div>
+        <small class="muted" id="progressText">0/0 answered</small>
+      </div>
+    </nav>
+
+    <main>
+      <header class="hero">
+        <h2>Psychology — Mind • Body • Soul • Behavior</h2>
+        <p>“Psyche” = soul; “Logos” = study. Psychology is the <b>scientific study of human and animal behavior</b>. It helps us achieve emotional equilibrium and make better social adjustments.</p>
+        <div>
+          <span class="pill">Interactive</span>
+          <span class="pill">Multiple Choice</span>
+          <span class="pill">Flashcards</span>
+          <span class="pill">Printable</span>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- INTRO -->
+        <section id="intro">
+          <div class="hd"><h3>Intro to Psychology</h3><div class="tools"><button class="btn ghost" data-expands="introBody">Expand/Collapse</button></div></div>
+          <div class="inner" id="introBody">
+            <div class="grid">
+              <div class="col-6">
+                <div class="card">
+                  <h4>What is Psychology?</h4>
+                  <p>Psychology is the <b>scientific study</b> of behavior and mental processes in humans and animals. It seeks to understand, explain, predict, and influence behavior.</p>
+                  <div class="notice">It supports <b>emotional balance</b> and <b>social adjustment</b> by applying research‑based principles.</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card kvs">
+                  <div class="kv"><div class="k">Keywords</div><div>
+                    <span class="pill">psyche</span>
+                    <span class="pill">behavior</span>
+                    <span class="pill">mental processes</span>
+                    <span class="pill">scientific method</span>
+                  </div></div>
+                  <div class="kv"><div class="k">Why it matters</div><div>Understanding behavior improves decision‑making, relationships, education, and health.</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BEHAVIOR -->
+        <section id="behavior">
+          <div class="hd"><h3>Behavior</h3></div>
+          <div class="inner grid">
+            <div class="col-6">
+              <div class="card">
+                <h4>Overt vs. Covert</h4>
+                <ul>
+                  <li><b>Overt</b> — observable actions; can be seen or heard (e.g., speaking, walking).</li>
+                  <li><b>Covert</b> — internal processes; hidden and not directly observable (e.g., thinking, feeling). Assessed indirectly via reports, tests, or physiological measures.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card">
+                <h4>Examples</h4>
+                <details><summary>Overt examples</summary><ul><li>Smiling at a joke</li><li>Writing notes</li><li>Raising a hand</li></ul></details>
+                <details><summary>Covert examples</summary><ul><li>Remembering a name</li><li>Feeling anxious</li><li>Solving a problem mentally</li></ul></details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHARACTERISTICS -->
+        <section id="characteristics">
+          <div class="hd"><h3>Characteristics of Human Behavior</h3></div>
+          <div class="inner grid">
+            <div class="col-12">
+              <div class="card">
+                <ol>
+                  <li><b>Orderly patterns</b> — behavior shows regularities.</li>
+                  <li><b>Knowable</b> — behavior can be studied and understood.</li>
+                  <li><b>Tentative knowledge</b> — findings are provisional yet superior to ignorance.</li>
+                  <li><b>Natural causes</b> — phenomena have causes in nature.</li>
+                  <li><b>Nothing self‑evident</b> — claims require evidence.</li>
+                  <li><b>Experience‑based</b> — knowledge grows through observation and experimentation.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABC -->
+        <section id="abc">
+          <div class="hd"><h3>A‑B‑C of Behavior</h3></div>
+          <div class="inner two">
+            <div class="card">
+              <h4>Antecedent (A)</h4>
+              <p>Events or conditions that come <i>before</i> a behavior (cues, settings, triggers).</p>
+            </div>
+            <div class="card">
+              <h4>Behavior (B)</h4>
+              <p>The action performed in response to antecedents.</p>
+            </div>
+            <div class="card">
+              <h4>Consequence (C)</h4>
+              <p>What follows the behavior (reinforcement, punishment, or neutral outcome) that influences future behavior.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- GOALS -->
+        <section id="goals">
+          <div class="hd"><h3>Goals of Psychology</h3></div>
+          <div class="inner grid">
+            <div class="col-3 col-12 card"><h4>Describe</h4><p>Identify and catalog behaviors (what, when, where).</p></div>
+            <div class="col-3 col-12 card"><h4>Explain</h4><p>Discover <i>why</i> behavior occurs (causes and mechanisms).</p></div>
+            <div class="col-3 col-12 card"><h4>Predict</h4><p>Anticipate how behavior will occur under conditions.</p></div>
+            <div class="col-3 col-12 card"><h4>Control</h4><p>Apply knowledge to change behavior ethically.</p></div>
+          </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="history">
+          <div class="hd"><h3>Historical Background of Psychology</h3></div>
+          <div class="inner">
+            <div class="flash-grid" id="historyCards"><!-- filled by JS --></div>
+          </div>
+        </section>
+
+        <!-- SCHOOLS -->
+        <section id="schools">
+          <div class="hd"><h3>Major Schools of Thought</h3></div>
+          <div class="inner grid">
+            <div class="col-6">
+              <div class="card">
+                <h4>Structuralism</h4>
+                <p><b>Edward Titchener & Wilhelm Wundt</b> — analyze consciousness into basic elements using <i>introspection</i> (sensations, feelings, images).</p>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card">
+                <h4>Functionalism</h4>
+                <p><b>William James, John Dewey, James Angell, Harvey Carr</b> — focus on the <i>functions</i> of mind and behavior in adaptation to environment.</p>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card">
+                <h4>Behaviorism</h4>
+                <p><b>John B. Watson, B. F. Skinner, Ivan Pavlov</b> — study observable behavior; learning via conditioning; environment shapes behavior.</p>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card">
+                <h4>Gestalt</h4>
+                <p><b>Max Wertheimer, Wolfgang Köhler, Kurt Koffka</b> — perception is organized wholes; the whole ≠ sum of parts.</p>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card">
+                <h4>Humanism</h4>
+                <p><b>Carl Rogers, Abraham Maslow</b> — emphasizes free will, growth, and self‑actualization; client‑centered therapy.</p>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card">
+                <h4>Psychoanalysis</h4>
+                <p><b>Sigmund Freud, Carl Jung, Alfred Adler, Karen Horney</b> — unconscious processes, early experiences, and inner conflicts shape behavior.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FLASHCARDS -->
+        <section id="flashcards">
+          <div class="hd"><h3>Flip‑Cards: Test Yourself</h3><div class="tools"><button class="btn brand" id="shuffleCards">Shuffle</button></div></div>
+          <div class="inner">
+            <div class="flash-grid" id="cardGrid"><!-- JS injects --></div>
+          </div>
+        </section>
+
+        <!-- QUIZ -->
+        <section id="quiz">
+          <div class="hd"><h3>Master Quiz</h3><div class="tools"><button class="btn" id="newSet">New Random Set</button><button class="btn ghost" id="resetQuiz">Reset</button></div></div>
+          <div class="inner">
+            <p class="muted">Answer the questions below. Your score and progress update live. Click <b>New Random Set</b> to reshuffle.</p>
+            <div class="quiz" id="quizBox"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle
+    const toggleTheme = document.getElementById('toggleTheme');
+    let light=false;
+    toggleTheme.addEventListener('click',()=>{
+      light=!light;
+      document.documentElement.style.setProperty('--bg', light?'#f8fafc':'#0f172a');
+      document.documentElement.style.setProperty('--panel', light?'#ffffff':'#111827');
+      document.documentElement.style.setProperty('--muted', light?'#f1f5f9':'#1f2937');
+      document.documentElement.style.setProperty('--card', light?'#ffffff':'#0b1224');
+      document.documentElement.style.setProperty('--text', light?'#0f172a':'#e5e7eb');
+      document.documentElement.style.setProperty('--text-dim', light?'#334155':'#cbd5e1');
+      document.body.style.background = light?'linear-gradient(180deg,#eef2ff,#f8fafc)':'linear-gradient(180deg,#0b1020,#0f172a)';
+    });
+
+    // Print
+    document.getElementById('printBtn').addEventListener('click',()=>window.print());
+
+    // Expand sections
+    document.querySelectorAll('[data-expands]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const id=btn.getAttribute('data-expands');
+        const el=document.getElementById(id);
+        if(!el) return; const isHidden=el.style.display==='none';
+        el.style.display=isHidden?'block':'none';
+      });
+    });
+
+    // History cards data
+    const historyData=[
+      {title:'Aristotle',front:'Tabula rasa (blank slate)',back:'Knowledge comes via the senses & experience; the slate fills through perception.'},
+      {title:'St. Augustine',front:'Self‑awareness as source of knowledge',back:'Supported soul’s immortality; emphasized inner reflection over sensory impressions.'},
+      {title:'René Descartes',front:'"I think, therefore I am"',back:'Mind and body are distinct yet interacting; reflexes link physical and mental events.'},
+      {title:'Wilhelm Wundt',front:'Father of experimental psychology',back:'Founded first lab; promoted experimental introspection under controlled conditions.'},
+      {title:'Franz Gall',front:'Phrenology',back:'(Pseudoscience) Bumps on skull claimed to indicate traits; historically notable, not valid.'},
+      {title:'Ernst Weber',front:"Weber–Fechner Law",back:'Just‑noticeable difference is a constant proportion of the initial stimulus.'},
+      {title:'Gustav Fechner',front:'Psychophysics',back:'Linked physical stimuli with sensation; quantified perception.'},
+      {title:'Hermann von Helmholtz',front:'Color vision & perception',back:'Studied sensation, perception, and their links (incl. music).'},
+      {title:'Hermann Ebbinghaus',front:'Learning & memory',back:'Demonstrated memory processes (encoding, storage, retrieval); forgetting curve.'},
+      {title:'Friedrich Bessel',front:'Astronomical timing errors',back:'Individual differences in reaction time influenced observations ("personal equation").'},
+      {title:'Charles Darwin',front:'Natural selection',back:'Traits improving survival reproduce more — evolutionary lens on behavior.'},
+      {title:'Franz Mesmer',front:'Mesmerism (hypnosis)',back:'Early hypnotic practices used for treating peculiar behavior or distress.'}
+    ];
+
+    // Render history flip cards
+    const historyCards=document.getElementById('historyCards');
+    historyData.forEach(item=>{
+      const wrap=document.createElement('div');
+      wrap.className='flip';
+      wrap.innerHTML=`<div class="f"><div class="face front"><div><b>${item.title}</b><br><span class="muted">${item.front}</span></div></div><div class="face back"><div>${item.back}</div></div></div>`;
+      wrap.addEventListener('click',()=>wrap.classList.toggle('clicked'));
+      historyCards.appendChild(wrap);
+    });
+
+    // Flashcards content — concise key facts covering ALL topics
+    const cards=[
+      ['Psychology','Scientific study of behavior & mental processes.'],
+      ['Overt behavior','Observable actions (seen/heard).'],
+      ['Covert behavior','Internal processes (thoughts/feelings).'],
+      ['Orderly pattern','Behavior shows regularities.'],
+      ['Natural causes','Phenomena have causes in nature.'],
+      ['A (Antecedent)','Triggers before behavior.'],
+      ['B (Behavior)','The action itself.'],
+      ['C (Consequence)','Outcomes that shape future behavior.'],
+      ['Describe','Catalog what happens.'],
+      ['Explain','Identify why it happens.'],
+      ['Predict','Anticipate when/how it occurs.'],
+      ['Control','Ethically influence outcomes.'],
+      ['Structuralism','Analyze consciousness via introspection.'],
+      ['Functionalism','Mind’s functions for adaptation.'],
+      ['Behaviorism','Learning via conditioning; observable acts.'],
+      ['Gestalt','Whole perception ≠ sum of parts.'],
+      ['Humanism','Growth, free will, self‑actualization.'],
+      ['Psychoanalysis','Unconscious drives & early experiences.'],
+      ['Weber–Fechner Law','JND is proportional to baseline stimulus.'],
+      ['Ebbinghaus','Forgetting curve; memory research.']
+    ];
+
+    const grid=document.getElementById('cardGrid');
+    function renderCards(){
+      grid.innerHTML='';
+      cards.forEach(([q,a])=>{
+        const el=document.createElement('div');
+        el.className='flip';
+        el.innerHTML=`<div class="f"><div class="face front"><div><b>${q}</b></div></div><div class="face back"><div>${a}</div></div></div>`;
+        el.addEventListener('click',()=>el.classList.toggle('clicked'));
+        grid.appendChild(el);
+      });
+    }
+    renderCards();
+    document.getElementById('shuffleCards').addEventListener('click',()=>{
+      cards.sort(()=>Math.random()-.5); renderCards();
+    });
+
+    // Search filter (filters cards & sections lists)
+    const search=document.getElementById('search');
+    search.addEventListener('input',()=>{
+      const term=search.value.toLowerCase();
+      // Filter flashcards
+      [...document.querySelectorAll('#cardGrid .flip')].forEach((el,i)=>{
+        const t=cards[i][0].toLowerCase()+" "+cards[i][1].toLowerCase();
+        el.style.display=t.includes(term)?'block':'none';
+      });
+      // Filter history
+      [...document.querySelectorAll('#historyCards .flip')].forEach(el=>{
+        const t=el.textContent.toLowerCase();
+        el.style.display=t.includes(term)?'block':'none';
+      });
+    });
+
+    // Quiz bank — covers ALL provided material
+    const bank=[
+      {q:'Psychology is best defined as the scientific study of…',c:['the soul only','human and animal behavior','the nervous system only','moral decision‑making'],a:1},
+      {q:'Which is an example of OVERT behavior?',c:['Feeling nervous','Solving a math problem in your head','Smiling after a joke','Thinking of dinner'],a:2},
+      {q:'Which is a COVERT process?',c:['Walking to class','Writing your name','Daydreaming','Clapping'],a:2},
+      {q:'Which statement reflects "natural phenomena have natural causes"?',c:['Behavior is random','We cannot study behavior scientifically','Events have explainable causes','Nothing can be known'],a:2},
+      {q:'In the A‑B‑C model, the letter C stands for…',c:['Context','Consequence','Control','Cue'],a:1},
+      {q:'Which goal of psychology involves anticipating behavior?',c:['Describe','Explain','Predict','Control'],a:2},
+      {q:'Which school used introspection to break conscious experience into elements?',c:['Functionalism','Structuralism','Behaviorism','Humanism'],a:1},
+      {q:'Who is considered the father of experimental psychology and founded the first lab?',c:['William James','René Descartes','Wilhelm Wundt','Carl Rogers'],a:2},
+      {q:'"I think, therefore I am" is associated with…',c:['Descartes','Aristotle','Darwin','Freud'],a:0},
+      {q:'Phrenology, the (pseudoscientific) reading of skull bumps, is linked to…',c:['Franz Gall','Gustav Fechner','Ernst Weber','H. Ebbinghaus'],a:0},
+      {q:'The Weber–Fechner law concerns…',c:['Dream interpretation','Hypnosis','Perception of stimulus change','Moral reasoning'],a:2},
+      {q:'Humanism emphasizes…',c:['Unconscious conflict','Observable behavior only','Self‑actualization and growth','Reflex arcs only'],a:2},
+      {q:'Which pair matches correctly?',c:['Freud — classical conditioning','Watson — behaviorism','Wertheimer — humanism','Maslow — psychoanalysis'],a:1},
+      {q:'Functionalism primarily asks about…',c:['The purpose of mental processes','The structure of consciousness','Unconscious motives','Psychic energy flows'],a:0},
+      {q:'According to Ebbinghaus, memory involves…',c:['Only retrieval','Encoding, storage, and retrieval','Only rehearsal','Purely innate factors'],a:1},
+      {q:'Darwin’s theory most relevant to psychology is…',c:['Cultural diffusion','Natural selection','Geocentrism','Vitalism'],a:1},
+      {q:'In the A‑B‑C model, an antecedent is…',c:['A result of behavior','What happens before behavior','A punishment only','A personality trait'],a:1},
+      {q:'Psychoanalysis focuses chiefly on…',c:['Conditioned responses','Unconscious processes & early experiences','Perceptual grouping','Self‑report accuracy'],a:1},
+      {q:'Gestalt psychology claims…',c:['The whole is equal to parts','The whole is greater than the sum of parts','Only stimuli matter','Only reinforcement matters'],a:1},
+      {q:'Mesmer is historically connected to…',c:['Hypnosis/mesmerism','Cognitive schemas','Operant conditioning','Social learning'],a:0},
+      {q:'Which is NOT a core characteristic listed of human behavior?',c:['Orderly patterns','Knowability','Self‑evidence of claims','Natural causes'],a:2},
+      {q:'The goal of CONTROL in psychology means…',c:['Manipulating people unethically','Using knowledge to ethically change behavior','Predicting behavior only','Describing behavior only'],a:1},
+    ];
+
+    // Render quiz
+    const quizBox=document.getElementById('quizBox');
+    let answered=0, total=0; 
+    function updateProgress(){
+      document.getElementById('progressText').textContent=`${answered}/${total} answered`;
+      const pct = total? (answered/total*100):0;
+      document.getElementById('progressBar').style.width=pct+'%';
+    }
+
+    function pickN(arr,n){
+      const copy=[...arr];
+      const out=[]; while(out.length<n && copy.length){ out.push(copy.splice(Math.floor(Math.random()*copy.length),1)[0]); }
+      return out;
+    }
+
+    function renderQuiz(set=10){
+      quizBox.innerHTML='';
+      answered=0; total=set; updateProgress();
+      const qs = pickN(bank,set);
+      qs.forEach((it,i)=>{
+        const q=document.createElement('div'); q.className='q'; q.dataset.ans=it.a;
+        q.innerHTML=`<h4>${i+1}. ${it.q}</h4>`;
+        const choices=document.createElement('div'); choices.className='choices';
+        it.c.forEach((txt,idx)=>{
+          const btn=document.createElement('div');
+          btn.className='choice'; btn.textContent=String.fromCharCode(65+idx)+'. '+txt;
+          btn.addEventListener('click',()=>{
+            if(btn.classList.contains('correct')||btn.classList.contains('wrong')) return;
+            if(idx===it.a){ btn.classList.add('correct'); } else { btn.classList.add('wrong'); }
+            answered++; updateProgress();
+            // Mark the correct one for learning
+            [...choices.children].forEach((c,j)=>{ if(j===it.a) c.classList.add('correct'); });
+          });
+          choices.appendChild(btn);
+        });
+        q.appendChild(choices); quizBox.appendChild(q);
+      });
+    }
+
+    renderQuiz(12);
+    document.getElementById('newSet').addEventListener('click',()=>renderQuiz(12));
+    document.getElementById('resetQuiz').addEventListener('click',()=>renderQuiz(12));
+
+    // Make grid helpers responsive
+    function responsiveCols(){
+      const w=window.innerWidth;
+      document.querySelectorAll('[class*="col-"]').forEach(el=>{
+        if(w<860){ el.style.gridColumn='span 12'; } else {
+          // restore via class name
+          const m=el.className.match(/col-(\d+)/);
+          if(m) el.style.gridColumn='span '+m[1];
+        }
+      });
+    }
+    window.addEventListener('resize',responsiveCols); responsiveCols();
+  </script>
+</body>
+</html>
